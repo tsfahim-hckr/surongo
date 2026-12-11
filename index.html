@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="bn"><head><meta charset="utf-8"><title>Surongo VPN</title>
+<link rel="manifest" href="manifest.json"><meta name="theme-color" content="#04080a"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<meta name="claude:search" content="Surongo VPN is a terminal styled mobile VPN client prototype with boot loading screen, icon-only interface, custom SSH, V2Ray, payload configs, live download and upload speed animation, sound-on-tap logs and system design diagram.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@600;800&display=swap"><style>
+:root{--bg:#04080a;--sf:#0a1316;--ln:#14312c;--g:#00ff9c;--c:#22d3ee;--r:#ff3b5c;--a:#ffb020;--mut:#5f8a80;--ink:#d6fff0;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:"JetBrains Mono",ui-monospace,"Courier New",monospace}
+.i{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#boot{position:fixed;inset:0;z-index:50;background:var(--bg);display:grid;place-items:center;transition:opacity .6s}
+#boot.out{opacity:0;pointer-events:none}
+#rain{position:absolute;inset:0;width:100%;height:100%;opacity:.35}
+.bx{position:relative;text-align:center;width:min(300px,80vw)}
+.bx svg.lg{width:96px;height:96px;filter:drop-shadow(0 0 14px var(--g));animation:fl 2s ease-in-out infinite}
+@keyframes fl{50%{filter:drop-shadow(0 0 28px var(--g))}}
+.bx h1{margin:10px 0 2px;letter-spacing:6px;font-size:22px;color:var(--g)}
+.bar{height:6px;background:var(--ln);border-radius:9px;margin:18px 0 10px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--c),var(--g));box-shadow:0 0 12px var(--g)}
+#bl{height:64px;font-size:11px;color:var(--mut);text-align:left;overflow:hidden}
+.app{max-width:440px;margin:0 auto;padding:12px 14px 84px}
+.top{display:flex;align-items:center;gap:10px;padding:4px 0 12px}
+.top svg.lg{width:34px;height:34px}.top b{color:var(--g);letter-spacing:3px;flex:1}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--r);box-shadow:0 0 8px var(--r)}
+.dot.on{background:var(--g);box-shadow:0 0 10px var(--g)}
+.tab{display:none}.tab.on{display:block}
+nav{position:fixed;left:0;right:0;bottom:0;background:#050b0d;border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav div{display:flex;max-width:440px;margin:0 auto}
+nav button{flex:1;background:none;border:0;color:var(--mut);padding:14px 0;cursor:pointer;display:grid;place-items:center}
+nav button.on{color:var(--g);box-shadow:inset 0 2px 0 var(--g);background:linear-gradient(#00ff9c14,transparent)}
+.hero{position:relative;height:250px;display:grid;place-items:center}
+.hero svg.rg{position:absolute;width:250px;height:250px}
+.rg circle{fill:none;stroke:var(--mut);stroke-width:1.5;stroke-dasharray:4 8;opacity:.5;transform-origin:125px 125px;animation:sp 14s linear infinite}
+.rg circle+circle{stroke-dasharray:60 20;animation-direction:reverse;animation-duration:9s;r:90}
+.hero.on .rg circle{stroke:var(--g);opacity:.9}.hero.cn .rg circle{stroke:var(--a);animation-duration:1.2s;opacity:1}
+@keyframes sp{to{transform:rotate(360deg)}}
+#pw{position:relative;width:118px;height:118px;border-radius:50%;border:2px solid var(--a);background:#0b1a12;color:var(--a);cursor:pointer;display:grid;place-items:center;box-shadow:0 0 24px #ffb02055;transition:.25s}
+#pw .i{width:48px;height:48px}
+.hero.on #pw{color:var(--g);border-color:var(--g);box-shadow:0 0 34px #00ff9c88;animation:bt 1.6s ease-in-out infinite}
+@keyframes bt{50%{box-shadow:0 0 56px #00ff9cbb}}
+.hero.cn #pw{animation:bt .5s infinite}
+.stt{text-align:center;font-size:13px;color:var(--mut);margin-bottom:12px;min-height:18px}
+.stt b{color:var(--g)}
+.sp{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:12px;position:relative;overflow:hidden}
+.tile .i{width:20px;height:20px}.tile b{display:block;font-size:30px;margin-top:4px;text-shadow:0 0 10px currentColor}
+.tile small{color:var(--mut)}
+.d{color:var(--g)}.u{color:var(--r)}
+.tile::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--w,0%);background:currentColor;box-shadow:0 0 8px currentColor;transition:width .6s}
+canvas#cv{width:100%;height:100px;margin-top:10px;background:var(--sf);border:1px solid var(--ln);border-radius:10px;display:block}
+.meta{display:flex;justify-content:space-around;margin-top:10px;color:var(--mut);font-size:13px}
+.meta span{display:flex;gap:6px;align-items:center}.meta .i{width:16px;height:16px}.meta b{color:var(--ink)}
+.cf{display:flex;align-items:center;gap:12px;padding:12px;margin-bottom:8px;background:var(--sf);border:1px solid var(--ln);border-radius:10px;cursor:pointer}
+.cf.sel{border-color:var(--g);box-shadow:0 0 14px #00ff9c33}
+.cf div{flex:1;min-width:0}.cf b,.cf small{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cf small{color:var(--mut);font-size:11px}
+.ib{background:var(--sf);border:1px solid var(--ln);color:var(--ink);border-radius:10px;padding:10px;cursor:pointer;display:grid;place-items:center}
+.ib:active{background:#00ff9c22}.ib.g{color:var(--g);border-color:var(--g)}.ib.r{color:var(--r)}.ib.sel{color:var(--g);border-color:var(--g);background:#00ff9c15}
+.bar2{display:flex;gap:8px;margin:8px 0}.bar2 .ib{flex:1}
+.fld{display:flex;align-items:center;gap:10px;background:var(--bg);border:1px solid var(--ln);border-radius:10px;padding:0 12px;margin-top:8px;color:var(--mut)}
+.fld:focus-within{border-color:var(--g);color:var(--g)}
+input,textarea{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--ink);font:inherit;font-size:14px;padding:12px 0}
+textarea{width:100%;min-height:150px;resize:vertical;line-height:1.6;color:var(--c)}
+.pnl{background:var(--sf);border:1px solid var(--ln);border-radius:10px;padding:12px;margin-top:10px}
+#lb{height:62vh;overflow-y:auto;background:#030607;border:1px solid var(--ln);border-radius:10px;padding:10px;font-size:12px;line-height:1.7}
+.lg2{padding:2px 6px;border-radius:5px;cursor:pointer;word-break:break-all}
+.lg2:hover,.lg2.hl{background:#00ff9c18}.lg2 em{color:var(--mut);font-style:normal}
+.l-i{color:var(--c)}.l-o{color:var(--g)}.l-w{color:var(--a)}.l-e{color:var(--r)}
+.sd{overflow-x:auto}.sd svg{min-width:360px;width:100%}.sd text{font-family:inherit;fill:var(--ink);font-size:11px}
+.sd rect{fill:var(--sf);stroke:var(--g);stroke-width:1;opacity:.95}
+.fl{stroke:var(--c);stroke-width:2;fill:none;stroke-dasharray:6 6;animation:ds 1s linear infinite}@keyframes ds{to{stroke-dashoffset:-12}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+
+body::before{content:"";position:fixed;inset:0;pointer-events:none;background-image:linear-gradient(#00ff9c0d 1px,transparent 1px),linear-gradient(90deg,#00ff9c0d 1px,transparent 1px);background-size:34px 34px;-webkit-mask-image:radial-gradient(ellipse at 50% 15%,#000,transparent 80%);mask-image:radial-gradient(ellipse at 50% 15%,#000,transparent 80%)}
+[hidden]{display:none!important}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:70;background:repeating-linear-gradient(#0000 0 2px,#0000002e 2px 3px);opacity:.2}
+.app{position:relative}body.kbo .app{padding-bottom:330px}
+.top b,.tile b,.bx h1,.sh,.th{font-family:Orbitron,"JetBrains Mono",monospace}
+.tile,.pnl,.cf,.term{background:linear-gradient(160deg,#0e2024cc,#060d10cc);border:1px solid #00ff9c33;box-shadow:inset 0 1px 0 #ffffff0d,0 10px 30px #0008}
+nav{background:#050b0dee;backdrop-filter:blur(10px)}nav button{gap:4px}nav button span{font-size:10px;letter-spacing:1px}
+.term{margin-top:12px;border-radius:12px;overflow:hidden}
+.th{display:flex;align-items:center;gap:8px;padding:8px 10px;border-bottom:1px solid var(--ln);color:var(--g);font-weight:700;font-size:11px;letter-spacing:2px}.th span{flex:1}.th .ib{padding:6px}.th .i{width:16px;height:16px}
+#lb{height:190px;border:0;border-radius:0;background:#030607cc}
+.pr{padding:6px 12px 10px;font-size:12px;color:var(--g);background:#030607cc}.pr i{display:inline-block;width:8px;height:14px;background:var(--g);vertical-align:-2px;animation:bl 1s steps(2) infinite}@keyframes bl{50%{opacity:0}}
+.sh{color:var(--g);font-weight:700;font-size:12px;letter-spacing:3px;margin:20px 4px 8px}
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid #14312c}.row:last-child{border:0}.row div{flex:1}.row b{display:block;font-size:13px}.row small{color:var(--mut);font-size:11px}
+.sw{width:46px;height:26px;border-radius:99px;background:#0a1a1a;border:1px solid var(--ln);position:relative;cursor:pointer;flex:none;padding:0}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:var(--mut);transition:.2s}
+.sw.on{border-color:var(--g);background:#00ff9c22}.sw.on::after{left:23px;background:var(--g);box-shadow:0 0 10px var(--g)}
+.ib.t{display:flex;gap:8px;align-items:center;justify-content:center;font:inherit;font-size:13px}
+.fld textarea{min-height:90px;color:var(--ink)}
+.tk{padding:10px 0;border-top:1px solid var(--ln);font-size:12px}.tk b{color:var(--c)}.tk small{display:block;color:var(--mut)}
+#kb{position:fixed;left:0;right:0;bottom:0;z-index:40;max-width:440px;margin:0 auto;background:linear-gradient(#06100ff5,#030708);border-top:1px solid var(--g);border-radius:14px 14px 0 0;box-shadow:0 -10px 40px #00ff9c2a;padding:6px 6px calc(8px + env(safe-area-inset-bottom,0px));transform:translateY(110%);transition:transform .25s}
+#kb.on{transform:none}
+.kh{display:flex;align-items:center;gap:8px;font:700 10px Orbitron,monospace;color:var(--mut);letter-spacing:2px;padding:2px 4px 6px}.kh span{flex:1}
+.kr{display:flex;gap:5px;margin-bottom:5px}
+.k{flex:1;height:42px;display:grid;place-items:center;border-radius:8px;text-decoration:none;background:#0b1a18;border:1px solid #14413a;color:var(--g);font:700 15px "JetBrains Mono",monospace;text-shadow:0 0 8px #00ff9c88;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.k.p{background:#00ff9c33;transform:translateY(1px);box-shadow:0 0 14px #00ff9c88}.k.w{flex:1.5;color:var(--c)}.k.sp{flex:4}.k.on2{background:#22d3ee33;box-shadow:0 0 12px #22d3ee88}
+.k.q{height:30px;font-size:10px;color:var(--a);border-color:#4a3a10}
+.sh{display:flex;align-items:center;gap:8px}.sh span{flex:1}
+.inb{width:22px;height:22px;border-radius:50%;border:1px solid var(--c);background:none;color:var(--c);font:700 12px Orbitron,monospace;cursor:pointer;padding:0;flex:none}
+.inf{margin:6px 4px 0;font-size:12px;color:var(--c);line-height:1.6}.row .inf{margin:4px 0 0}
+#lng .ib{flex:1 1 30%}#kb,#lb,.pr,#pl{direction:ltr}
+#auth{position:fixed;inset:0;z-index:35;background:var(--bg);overflow-y:auto;display:grid;place-items:start center;padding:28px 16px 40px;transition:opacity .4s}
+#auth.out{opacity:0;pointer-events:none}body.kbo #auth{padding-bottom:350px}
+.ab{width:100%;max-width:400px;text-align:center}.ab h1{font:800 22px Orbitron,monospace;letter-spacing:6px;color:var(--g);margin:8px 0 20px}
+.gbtn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:13px;border-radius:10px;border:0;background:#fff;color:#1f1f1f;font:700 14px "JetBrains Mono",monospace;cursor:pointer;box-shadow:0 0 22px #ffffff22}
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:12px;margin:16px 0}.or::before,.or::after{content:"";flex:1;height:1px;background:var(--ln)}
+.av{width:34px;height:34px;border-radius:50%;border:1.5px solid var(--g);background:#00ff9c18;color:var(--g);font:800 14px Orbitron,monospace;cursor:pointer;padding:0}
+.pfc{text-align:center;padding:22px 14px}.pfa{width:92px;height:92px;border-radius:50%;margin:0 auto 12px;display:grid;place-items:center;font:800 38px Orbitron,monospace;color:#04080a;background:conic-gradient(from 200deg,var(--g),var(--c),var(--g));box-shadow:0 0 30px #00ff9c66}
+.pfc h2{font:800 20px Orbitron,monospace;margin:0}.pfc small{color:var(--mut)}
+.bdg{display:inline-flex;margin-top:8px;padding:4px 12px;border-radius:99px;border:1px solid var(--g);color:var(--g);font-size:11px}
+.stg{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}.stg .tile{text-align:center;padding:10px}.stg b{font-size:20px}.stg .i{margin:0 auto}
+#lng{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-height:280px;overflow-y:auto;margin-top:8px}#lng .ib{flex:none}.ib.l{justify-content:flex-start;font-size:12px;padding:9px;text-align:left}.ib.l span:first-child{font-size:18px}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="power" viewBox="0 0 24 24"><path d="M12 3v9M6.3 6.8a8 8 0 1 0 11.4 0"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h14V10"/></symbol>
+<symbol id="srv" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="6" rx="1.5"/><rect x="3" y="14" width="18" height="6" rx="1.5"/><path d="M7 7h.01M7 17h.01"/></symbol>
+<symbol id="code" viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16"/></symbol>
+<symbol id="term" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M13 15h4"/></symbol>
+<symbol id="net" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2.5"/><circle cx="5" cy="19" r="2.5"/><circle cx="19" cy="19" r="2.5"/><path d="M12 7.5V13M12 13l-6 4M12 13l6 4"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/></symbol>
+<symbol id="imp" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
+<symbol id="save" viewBox="0 0 24 24"><path d="M5 4h11l3 3v13H5zM8 4v5h7V4M8 20v-6h8v6"/></symbol>
+<symbol id="dn" viewBox="0 0 24 24"><path d="M12 4v14M6 12l6 6 6-6"/></symbol>
+<symbol id="up" viewBox="0 0 24 24"><path d="M12 20V6M6 12l6-6 6 6"/></symbol>
+<symbol id="clk" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+<symbol id="db" viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v12c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></symbol>
+<symbol id="zap" viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+<symbol id="globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></symbol>
+<symbol id="shd" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></symbol>
+<symbol id="lyr" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5zM3 13l9 5 9-5"/></symbol>
+<symbol id="tag" viewBox="0 0 24 24"><path d="M3 12V4h8l10 10-8 8zM7.5 8h.01"/></symbol>
+<symbol id="usr" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></symbol>
+<symbol id="key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3"/></symbol>
+<symbol id="pt" viewBox="0 0 24 24"><path d="M4 12h6M14 12h6M10 8l4 4-4 4"/></symbol>
+<symbol id="vol" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6"/></symbol>
+<symbol id="mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9l5 6M22 9l-5 6"/></symbol>
+<symbol id="wipe" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5L5 19"/></symbol>
+<symbol id="logo" viewBox="0 0 64 64"><path d="M8 56V30a24 24 0 0 1 48 0v26" stroke="#00ff9c" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M18 56V31a14 14 0 0 1 28 0v25" stroke="#22d3ee" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M27 56V33a5 5 0 0 1 10 0v23" stroke="#00ff9c" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M32 24v-9M28 19l4-4 4 4" stroke="#ffb020" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9L7 7M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></symbol><symbol id="mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></symbol><symbol id="kbi" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></symbol><symbol id="send" viewBox="0 0 24 24"><path d="M21 3L3 11l7 3 3 7zM10 14L21 3"/></symbol><symbol id="out" viewBox="0 0 24 24"><path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/></symbol><symbol id="clip" viewBox="0 0 24 24"><rect x="6" y="4" width="12" height="17" rx="2"/><path d="M9 4h6v3H9z"/></symbol></defs></svg>
+
+<div id="boot"><canvas id="rain"></canvas><div class="bx">
+<svg class="lg"><use href="#logo"/></svg><h1>SURONGO</h1>
+<div class="bar"><i id="bp"></i></div><div id="bl"></div><div style="margin-top:10px;font-size:11px;letter-spacing:2px;color:var(--g)">DEVELOPED BY FAHIM ULTRA</div></div></div>
+
+<div class="app">
+<div class="top"><svg class="lg"><use href="#logo"/></svg><b>SURONGO</b><button class="av" id="tav"></button><span class="dot" id="dot"></span></div>
+
+<section class="tab on" id="t-home">
+<div class="hero" id="hero"><svg class="rg" viewBox="0 0 250 250"><circle cx="125" cy="125" r="115"/><circle cx="125" cy="125" r="90"/></svg>
+<button id="pw"><svg class="i"><use href="#power"/></svg></button></div>
+<div class="stt" id="stt">OFFLINE</div>
+<div class="sp"><div class="tile d" id="td"><svg class="i"><use href="#dn"/></svg><b id="dv">0.0</b><small>Mbps</small></div>
+<div class="tile u" id="tu"><svg class="i"><use href="#up"/></svg><b id="uv">0.0</b><small>Mbps</small></div></div>
+<canvas id="cv" width="800" height="200"></canvas>
+<div class="meta"><span><svg class="i"><use href="#clk"/></svg><b id="tm">00:00:00</b></span><span><svg class="i"><use href="#db"/></svg><b id="dt">0.0 MB</b></span><span><svg class="i"><use href="#zap"/></svg><b id="pg">--</b></span></div>
+<div class="pnl" id="hinfo" hidden style="margin-top:12px"><div class="th" style="border:0;padding:0 0 8px"><svg class="i"><use href="#tag"/></svg><span id="hn"></span><svg class="i" id="hl" hidden><use href="#lock"/></svg></div><div class="bdg" id="hb" style="margin:0 0 8px"></div><div class="inf" id="hd" style="margin:0"></div></div>
+<div class="term"><div class="th"><svg class="i"><use href="#term"/></svg><span data-i="4">TERMINAL</span></div><div id="lb"></div><div class="pr">root@surongo:~# <i></i></div></div>
+</section>
+
+<section class="tab" id="t-cfg">
+<div id="list"></div>
+<div class="pnl" id="expf" hidden><div class="th" style="border:0;padding:0 0 6px"><svg class="i"><use href="#send"/></svg><span id="exn"></span><button class="ib" id="exx" aria-label="Close"><svg class="i"><use href="#wipe"/></svg></button></div><div class="fld"><svg class="i"><use href="#usr"/></svg><input id="exby" placeholder="Creator name"></div><div class="fld"><textarea id="exd" placeholder="Description (https:// links allowed)..." style="min-height:80px"></textarea></div><div class="row"><svg class="i" style="color:var(--g)"><use href="#lock"/></svg><div><b>Private file</b><p class="inf">Hides host, port, login and payload. Description and creator name always stay public.</p></div><button class="sw" id="exl" aria-label="Private"></button></div><div class="bar2"><button class="ib g t" id="exs"><svg class="i"><use href="#save"/></svg>.sg</button><button class="ib t" id="exc"><svg class="i"><use href="#clip"/></svg>Copy</button></div></div>
+
+<div class="bar2"><button class="ib g" id="addb"><svg class="i"><use href="#plus"/></svg></button><button class="ib" id="impb"><svg class="i"><use href="#imp"/></svg></button></div>
+<div class="pnl" id="form" hidden>
+<div class="bar2" id="types"><button class="ib sel" data-t="SSH"><svg class="i"><use href="#term"/></svg></button><button class="ib" data-t="SSL/SNI"><svg class="i"><use href="#lock"/></svg></button><button class="ib" data-t="V2Ray"><svg class="i"><use href="#zap"/></svg></button><button class="ib" data-t="Trojan"><svg class="i"><use href="#shd"/></svg></button><button class="ib" data-t="WireGuard"><svg class="i"><use href="#lyr"/></svg></button></div>
+<div class="fld"><svg class="i"><use href="#tag"/></svg><input id="f-n" placeholder="name"></div>
+<div class="fld"><svg class="i"><use href="#globe"/></svg><input id="f-h" placeholder="host / ip"></div>
+<div class="fld"><svg class="i"><use href="#pt"/></svg><input id="f-p" inputmode="numeric" placeholder="443"></div>
+<div class="fld"><svg class="i"><use href="#usr"/></svg><input id="f-u" placeholder="user"></div>
+<div class="fld"><svg class="i"><use href="#key"/></svg><input id="f-k" type="password" placeholder="pass"></div>
+<div class="bar2"><button class="ib g" id="saveb"><svg class="i"><use href="#save"/></svg></button></div></div>
+<div class="pnl" id="impf" hidden><div class="fld"><textarea id="impt" placeholder="Paste links or config text..." style="min-height:110px;color:var(--c)"></textarea></div><p class="inf">.sg files, vmess · vless · trojan · ss · ssh links, host:port@user:pass, .ovpn .conf .json .txt files. Many lines at once.</p><div class="bar2"><button class="ib" id="impcb" aria-label="Paste"><svg class="i"><use href="#clip"/></svg></button><label class="ib" aria-label="File"><svg class="i"><use href="#imp"/></svg><input id="impfile" type="file" accept=".sg,.ovpn,.conf,.json,.txt,.hc,.ehi,*/*" hidden></label><button class="ib g" id="impgo" aria-label="Import"><svg class="i"><use href="#save"/></svg></button></div></div>
+</section>
+
+<section class="tab" id="t-pl">
+<div class="bar2" id="pre"><button class="ib" data-p="GET / HTTP/1.1[crlf]Host: [host][crlf]Connection: Keep-Alive[crlf][crlf]"><svg class="i"><use href="#globe"/></svg></button><button class="ib" data-p="CONNECT [host_port] HTTP/1.1[crlf]Host: [host][crlf][crlf]"><svg class="i"><use href="#pt"/></svg></button><button class="ib" data-p="GET / HTTP/1.1[crlf]Host: [host][crlf]Upgrade: websocket[crlf]Connection: Upgrade[crlf][crlf]"><svg class="i"><use href="#zap"/></svg></button><button class="ib" data-p="[sni]"><svg class="i"><use href="#lock"/></svg></button></div>
+<textarea id="pl" class="pnl" spellcheck="false">GET / HTTP/1.1[crlf]Host: [host][crlf]Connection: Keep-Alive[crlf][crlf]</textarea>
+<div class="bar2"><button class="ib g" id="psave"><svg class="i"><use href="#save"/></svg></button><button class="ib r" id="pclr"><svg class="i"><use href="#trash"/></svg></button></div>
+</section>
+
+
+<section class="tab" id="t-pf"><div class="pnl pfc"><div class="pfa" id="pfa">?</div><h2 id="pfn"></h2><div><small id="pfe"></small></div><span class="bdg" id="pfb"></span><div class="fld" id="pfef" hidden><svg class="i"><use href="#usr"/></svg><input id="pfni"><button class="ib g" id="pfs" aria-label="Save"><svg class="i"><use href="#save"/></svg></button></div><div class="bar2" style="margin-top:14px"><button class="ib t" id="pfed"><svg class="i"><use href="#usr"/></svg><span data-i="36">Name</span></button></div></div><div class="stg"><div class="tile d"><svg class="i"><use href="#zap"/></svg><b id="pc">0</b></div><div class="tile d"><svg class="i"><use href="#db"/></svg><b id="pm">0</b><small>MB</small></div><div class="tile d"><svg class="i"><use href="#srv"/></svg><b id="ps">0</b></div></div><button class="ib r t" id="plo" style="width:100%;margin-top:14px"><svg class="i"><use href="#out"/></svg><span data-i="39">Log out</span></button></section>
+<section class="tab" id="t-set"><div class="sh"><span data-i="12">LANGUAGE</span></div><div class="pnl"><button class="ib t" id="lcur" style="width:100%"></button><div id="lpan" hidden><div class="fld"><svg class="i"><use href="#globe"/></svg><input id="lsq" placeholder="Search language..."></div><div id="lng"></div></div></div><div class="sh"><span data-i="5">PREFERENCES</span></div><div class="pnl" id="prefs"></div>
+<div class="sh"><span data-i="6">DNS</span><button class="inb">i</button></div><p class="inf" hidden data-i="29"></p><div class="pnl"><div class="bar2" id="dns"></div></div>
+<div class="sh"><span data-i="7">SUPPORT TICKET</span><button class="inb">i</button></div><p class="inf" hidden data-i="30"></p><div class="pnl">
+
+<div class="fld"><svg class="i"><use href="#tag"/></svg><input id="ts" placeholder="Subject"></div>
+<div class="fld"><textarea id="tb" placeholder="Describe the problem..."></textarea></div>
+<div class="bar2"><button class="ib g t" id="tsend"><svg class="i"><use href="#send"/></svg><span data-i="9">Send ticket</span></button></div><div id="tl"></div></div>
+<div class="sh"><span data-i="8">ABOUT</span></div><div class="pnl"><div class="row"><svg class="i" style="color:var(--g)"><use href="#shd"/></svg><div><b>Surongo VPN</b><small>Version 1.0 · Developed by Fahim Ultra</small></div><button class="ib r" id="rst" aria-label="Reset"><svg class="i"><use href="#trash"/></svg></button></div></div></section>
+</div>
+
+<nav><div id="nv"><button class="on" data-t="home"><svg class="i"><use href="#home"/></svg><span data-i="0">Home</span></button><button data-t="cfg"><svg class="i"><use href="#srv"/></svg><span data-i="1">Servers</span></button><button data-t="pl"><svg class="i"><use href="#code"/></svg><span data-i="2">Payload</span></button><button data-t="pf"><svg class="i"><use href="#usr"/></svg><span data-i="31">Profile</span></button><button data-t="set"><svg class="i"><use href="#gear"/></svg><span data-i="3">Settings</span></button></div></nav>
+
+<div id="auth"><div class="ab"><svg class="lg" style="width:72px;height:72px"><use href="#logo"/></svg><h1>SURONGO</h1><button class="gbtn" id="agg"><svg width="20" height="20" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.1a6.6 6.6 0 0 1 0-4.2V7.06H2.18a11 11 0 0 0 0 9.88z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.06l3.66 2.84C6.71 7.31 9.14 5.38 12 5.38z"/></svg><span data-i="32">Continue with Google</span></button><div class="fld" id="gmf" hidden><svg class="i"><use href="#mail"/></svg><input id="gm" placeholder="name@gmail.com"><button class="ib g" id="gmgo" aria-label="Go"><svg class="i"><use href="#send"/></svg></button></div><div class="or"><span data-i="40">or</span></div><div class="bar2" id="amt"><button class="ib sel" data-m="in"><span data-i="34">Log in</span></button><button class="ib" data-m="up"><span data-i="35">Sign up</span></button></div><div class="fld" id="anf" hidden><svg class="i"><use href="#usr"/></svg><input id="an" data-ph="36" placeholder="Name"></div><div class="fld"><svg class="i"><use href="#mail"/></svg><input id="ae" data-ph="37" placeholder="Email"></div><div class="fld"><svg class="i"><use href="#key"/></svg><input id="ap" type="password" data-ph="38" placeholder="Password"></div><p id="aerr" class="inf" style="color:var(--r);min-height:18px"></p><button class="ib g t" id="ago" style="width:100%"><span id="agoT" data-i="34">Log in</span></button><button class="ib t" id="agst" style="width:100%;margin-top:10px"><svg class="i"><use href="#usr"/></svg><span data-i="33">Continue as guest</span></button><p class="inf" style="margin-top:18px;text-align:center;color:var(--mut)">Developed by Fahim Ultra</p></div></div>
+<div id="kb"><div class="kh"><span>SURONGO // KEYS</span><u class="k q" data-k="HIDE" style="flex:none;padding:0 14px;height:26px">HIDE</u></div><div class="kr" id="kq"></div><div id="kk"></div></div>
+<script>
+const $=id=>document.getElementById(id);
+let ac=null,muted=false;
+function snd(f=520,d=.07,ty="square",v=.05,at=0){if(muted)return;try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+at;o.type=ty;o.frequency.value=f;g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+d)}catch(e){}}
+document.addEventListener("click",e=>{if(e.target.closest("button,.cf,.lg2"))snd(700+Math.random()*300,.05)},true);
+// boot
+(function(){const c=$("rain"),x=c.getContext("2d");let W,H,cols,dr;function rs(){W=c.width=innerWidth;H=c.height=innerHeight;cols=Math.floor(W/16);dr=Array(cols).fill(0)}rs();
+const ch="01アイウエオ#$%<>/{}";const iv=setInterval(()=>{x.fillStyle="rgba(4,8,10,.12)";x.fillRect(0,0,W,H);x.fillStyle="#00ff9c";x.font="14px monospace";dr.forEach((y,i)=>{x.fillText(ch[Math.floor(Math.random()*ch.length)],i*16,y*16);dr[i]=y*16>H&&Math.random()>.97?0:y+1})},50);
+const L=["[ok] kernel tunnel module","[ok] loading cipher suite","[ok] payload engine ready","[ok] config vault unlocked","[ok] dns leak guard armed","[ok] surongo online"];let p=0,k=0;
+const t=setInterval(()=>{p+=3+Math.random()*7;if(p>=100)p=100;$("bp").style.width=p+"%";const n=Math.floor(p/17);while(k<=n&&k<L.length){const d=document.createElement("div");d.textContent=L[k++];$("bl").appendChild(d);$("bl").scrollTop=999}
+if(p>=100){clearInterval(t);setTimeout(()=>{$("boot").classList.add("out");clearInterval(iv);snd(440,.1,"sine",.06);snd(660,.1,"sine",.06,.1);snd(990,.18,"sine",.06,.2);log("Surongo ready","o")},500)}},120)})();
+// nav
+document.querySelectorAll("#nv button").forEach(b=>b.onclick=()=>{document.querySelectorAll("#nv button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".tab").forEach(t=>t.classList.toggle("on",t.id==="t-"+b.dataset.t))});
+// logs
+function log(m,ty="i"){const d=document.createElement("div");d.className="lg2 l-"+ty;const n=new Date(),p=v=>String(v).padStart(2,"0");d.innerHTML="<em>"+p(n.getHours())+":"+p(n.getMinutes())+":"+p(n.getSeconds())+"</em> "+esc(m);d.onclick=()=>{d.classList.toggle("hl");snd(ty==="e"?220:ty==="w"?330:880,.09,"triangle")};const b=$("lb");b.appendChild(d);b.scrollTop=b.scrollHeight}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+
+// configs
+let cfgs=[{id:1,name:"SG Fast SSH",type:"SSL/SNI",host:"sg1.example.com",port:"443",pl:""},{id:2,name:"BD VLESS WS",type:"V2Ray",host:"bd.example.net",port:"443",pl:""}];
+try{const s=localStorage.getItem("srg2");if(s)cfgs=JSON.parse(s)}catch(e){}
+let sel=cfgs[0]?.id||null,ftype="SSH",state="off",tm=null,tk=0,t0=0,by=0,hd=[],hu=[];
+const sv=()=>{try{localStorage.setItem("srg2",JSON.stringify(cfgs))}catch(e){}};
+const ico={SSH:"term","SSL/SNI":"lock",V2Ray:"zap",Trojan:"shd",WireGuard:"lyr",OpenVPN:"net",Shadowsocks:"shd"};
+function render(){const l=$("list");l.innerHTML="";cfgs.forEach(c=>{const d=document.createElement("div");d.className="cf"+(c.id===sel?" sel":"");
+d.innerHTML='<svg class="i" style="color:var(--g)"><use href="#'+(ico[c.type]||"srv")+'"/></svg><div><b>'+esc(c.name)+'</b><small>'+(c.lock?'private · by '+esc(c.by||'?'):esc(c.host)+':'+esc(c.port)+(c.pl?' · payload':''))+'</small></div><button class="ib r"><svg class="i"><use href="#trash"/></svg></button>'+(c.lock&&c.imp?'':'<button class="ib" data-x aria-label="Export"><svg class="i"><use href="#send"/></svg></button>');
+d.onclick=()=>{if(state!=="off")return log("disconnect first","w");sel=c.id;$("pl").value=c.pl||$("pl").value;render();log("selected "+c.name)};
+d.querySelector("button").onclick=e=>{e.stopPropagation();if(state!=="off")return log("disconnect first","w");cfgs=cfgs.filter(x=>x.id!==c.id);if(sel===c.id)sel=cfgs[0]?.id||null;sv();render();log("deleted "+c.name,"w")};const xb=d.querySelector("[data-x]");if(xb)xb.onclick=e=>{e.stopPropagation();openEx(c)};l.appendChild(d)})}
+$("addb").onclick=()=>{$("form").hidden=!$("form").hidden;$("impf").hidden=true};
+$("impb").onclick=()=>{$("impf").hidden=!$("impf").hidden;$("form").hidden=true};
+$("types").onclick=e=>{const b=e.target.closest("button");if(!b)return;ftype=b.dataset.t;document.querySelectorAll("#types button").forEach(x=>x.classList.toggle("sel",x===b))};
+$("saveb").onclick=()=>{const h=$("f-h").value.trim();if(!h){log("host missing","e");return snd(200,.2,"sawtooth")}
+const c={id:Date.now(),name:$("f-n").value.trim()||h,type:ftype,host:h,port:$("f-p").value.trim()||"443",pl:$("pl").value};cfgs.push(c);sel=c.id;sv();render();$("form").hidden=true;log("saved "+c.name,"o");snd(880,.1);snd(1180,.12,"square",.05,.1)};
+function parseCfg(t,fn){t=t.trim();const o=[],n0=fn?fn.replace(/\.[^.]+$/,""):"";
+if(t[0]==="{"){try{const j=JSON.parse(t),ob=(j.outbounds||[]).find(x=>x.settings&&(x.settings.vnext||x.settings.servers));if(ob){const v=(ob.settings.vnext||ob.settings.servers)[0];o.push({type:"V2Ray",host:v.address,port:String(v.port),name:j.remarks||n0||ob.protocol+" "+v.address})}return o}catch(e){}}
+if(/\[Interface\]/i.test(t)&&/\[Peer\]/i.test(t)){const m=t.match(/Endpoint\s*=\s*\[?([^\]\s]+?)\]?:(\d+)/i);if(m)o.push({type:"WireGuard",host:m[1],port:m[2],name:n0||"WG "+m[1]});return o}
+const rm=t.match(/^\s*remote\s+(\S+)(?:\s+(\d+))?/mi);if(rm&&/^\s*(client|dev|proto)\b/mi.test(t)){o.push({type:"OpenVPN",host:rm[1],port:rm[2]||"1194",name:n0||"OVPN "+rm[1]});return o}
+t.split(/\r?\n/).map(x=>x.trim()).filter(Boolean).forEach(l=>{let m;
+if(m=l.match(/^vmess:\/\/(.+)$/i)){try{const j=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0))));o.push({type:"V2Ray",host:j.add,port:String(j.port||443),name:j.ps||"VMess "+j.add})}catch(e){}}
+else if(m=l.match(/^(vless|trojan|ss|ssh):\/\/(?:[^@\/]*@)?([^:\/?#]+)(?::(\d+))?[^#]*(?:#(.*))?$/i)){const p=m[1].toLowerCase();let n=m[4]||"";try{n=decodeURIComponent(n)}catch(e){}o.push({type:p==="trojan"?"Trojan":p==="ss"?"Shadowsocks":p==="ssh"?"SSH":"V2Ray",host:m[2],port:m[3]||"443",name:n||p.toUpperCase()+" "+m[2]})}
+else if(m=l.match(/^([\w.-]+):(\d+)@([^:\s]+):(\S+)$/)){o.push({type:"SSH",host:m[1],port:m[2],user:m[3],pass:m[4],name:"SSH "+m[1]})}
+else if(m=l.match(/^([\w.-]+\.[a-z]{2,}):(\d+)$/i)){o.push({type:"SSH",host:m[1],port:m[2],name:"SSH "+m[1]})}});
+return o}
+async function doImp(fn){const g=await sgImp($("impt").value);if(g){if(g>0){$("impt").value="";$("impf").hidden=true;[660,880,1100].forEach((f,i)=>snd(f,.08,"sine",.06,i*.07))}return}const r=parseCfg($("impt").value,fn);if(!r.length){log("no valid config found","e");return snd(200,.2,"sawtooth")}
+let n=0;r.forEach((c,i)=>{if(cfgs.some(x=>x.host===c.host&&x.port===c.port&&x.type===c.type))return;cfgs.push(Object.assign({id:Date.now()+i,pl:""},c));sel=cfgs[cfgs.length-1].id;n++});
+sv();render();$("impt").value="";$("impf").hidden=true;log("imported "+n+" config"+(n===1?"":"s")+(r.length-n?" ("+(r.length-n)+" duplicate)":""),n?"o":"w");if(n)[660,880,1100].forEach((f,i)=>snd(f,.08,"sine",.06,i*.07))}
+$("impgo").onclick=()=>doImp();
+$("impcb").onclick=async()=>{try{$("impt").value=await navigator.clipboard.readText();doImp()}catch(e){log("clipboard blocked - paste manually","w")}};
+$("impfile").onchange=async e=>{const f=e.target.files[0];if(!f)return;$("impt").value=await f.text();doImp(f.name);e.target.value=""};
+// payload
+$("pre").onclick=e=>{const b=e.target.closest("button");if(b)$("pl").value=b.dataset.p};
+$("psave").onclick=()=>{const c=cfgs.find(x=>x.id===sel);if(!c)return log("no config selected","e");if(c.lock&&c.imp)return log("config is locked by creator","e");c.pl=$("pl").value;sv();render();log("payload saved → "+c.name,"o");snd(1000,.1)};
+$("pclr").onclick=()=>{$("pl").value=""};
+// connect
+function setS(s){state=s;$("hero").className="hero "+(s==="on"?"on":s==="cn"?"cn":"");$("dot").classList.toggle("on",s==="on")}
+$("pw").onclick=()=>{if(state==="cn")return;
+if(state==="on"){if(U){U.mb+=by;jw("srg_s",U);pf();window.FB&&U.uid&&FB.saveUser({mb:U.mb}).catch(()=>{})}clearInterval(tm);setS("off");$("stt").textContent="OFFLINE";$("dv").textContent=$("uv").textContent="0.0";$("td").style.setProperty("--w","0%");$("tu").style.setProperty("--w","0%");$("pg").textContent="--";hd=[];hu=[];draw();log("tunnel closed","w");snd(500,.12,"sawtooth");snd(300,.2,"sawtooth",.05,.12);return}
+const c=cfgs.find(x=>x.id===sel);if(!c){log("select a config","e");return snd(200,.25,"sawtooth")}
+setS("cn");$("stt").innerHTML="CONNECTING";const dh=c.lock?"••••":c.host,dp=c.lock?"••":c.port;const seq=["resolving "+dh,"tcp "+dh+":"+dp,c.pl?"sending payload":"handshake "+c.type,"auth ok","tun0 up · routes set"];
+seq.forEach((s,i)=>setTimeout(()=>{log(s);snd(400+i*120,.06)},i*420));
+setTimeout(()=>{setS("on");if(U){U.conns++;jw("srg_s",U);pf();window.FB&&U.uid&&FB.saveUser({conns:U.conns}).catch(()=>{})}$("stt").innerHTML="<b>SECURE</b> · "+esc(c.name);t0=Date.now();by=0;tk=0;hd=[];hu=[];$("pg").textContent=(35+Math.floor(Math.random()*60))+"ms";log("connected","o");[523,659,784,1046].forEach((f,i)=>snd(f,.14,"sine",.07,i*.09));tm=setInterval(step,700)},2300)};
+function step(){tk++;const d=Math.max(.3,8+Math.sin(tk/4)*5+Math.random()*6),u=Math.max(.1,2+Math.sin(tk/3)*1.2+Math.random()*2);hd.push(d);hu.push(u);if(hd.length>40){hd.shift();hu.shift()}
+$("dv").textContent=d.toFixed(1);$("uv").textContent=u.toFixed(1);$("td").style.setProperty("--w",Math.min(100,d/20*100)+"%");$("tu").style.setProperty("--w",Math.min(100,u/8*100)+"%");by+=(d+u)*.7/8;$("dt").textContent=by.toFixed(1)+" MB";
+const s=Math.floor((Date.now()-t0)/1000),p=n=>String(n).padStart(2,"0");$("tm").textContent=p(s/3600|0)+":"+p(s%3600/60|0)+":"+p(s%60);draw();if(tk%6===0)log("keepalive rx "+d.toFixed(1)+" tx "+u.toFixed(1)+" Mbps")}
+function draw(){const cv=$("cv"),x=cv.getContext("2d"),W=cv.width,H=cv.height;x.clearRect(0,0,W,H);x.strokeStyle="#14312c";x.lineWidth=1;for(let i=1;i<4;i++){x.beginPath();x.moveTo(0,H*i/4);x.lineTo(W,H*i/4);x.stroke()}
+const mx=Math.max(20,...hd,...hu);[[hd,"#00ff9c"],[hu,"#ff3b5c"]].forEach(([a,c])=>{if(a.length<2)return;x.beginPath();a.forEach((v,i)=>{const px=i/39*W,py=H-8-v/mx*(H-20);i?x.lineTo(px,py):x.moveTo(px,py)});x.strokeStyle=c;x.lineWidth=3;x.shadowColor=c;x.shadowBlur=10;x.stroke();x.shadowBlur=0})}
+
+// settings
+const D={snd:1,vib:1,kb:1,kbA:0,rec:0,kill:1,dnsg:1,att:1,dns:"Auto",mail:"fahimfaisal693@gmail.com",t:[]};
+let S=Object.assign({},D);try{Object.assign(S,JSON.parse(localStorage.getItem("srg3")||"{}"))}catch(e){}if(!S.mail)S.mail=D.mail;
+const ss=()=>{try{localStorage.setItem("srg3",JSON.stringify(S))}catch(e){}};if(S.kv!==2){S.kv=2;S.kbA=0;ss()}muted=!S.snd;
+const P=[["snd","vol","Sound effects","Beeps on taps, keys, logs and connect"],["vib","zap","Haptic feedback","Short vibration on every tap"],["kb","kbi","Keyboard","Custom keyboard replaces the system one"],["kbA","kbi","Keyboard always on","Keep the keyboard visible at all times"],["rec","net","Auto reconnect","Restore the tunnel if it drops"],["kill","shd","Kill switch","Block traffic when the VPN is down"],["dnsg","lock","DNS leak guard","Route DNS through the tunnel"],["att","term","Attach logs to tickets","Helps support diagnose faster"]];
+function rp(){$("prefs").innerHTML=P.map((p,i)=>p[0]==="kbA"?"":'<div class="row"><svg class="i" style="color:var(--g)"><use href="#'+p[1]+'"/></svg><div><b>'+T(13+i)+'</b><p class="inf" hidden>'+T(21+i)+'</p></div><button class="inb">i</button><button class="sw'+(S[p[0]]?" on":"")+'" data-p="'+p[0]+'" aria-label="'+T(13+i)+'"></button></div>').join("");
+$("dns").innerHTML=["Auto","1.1.1.1","8.8.8.8","9.9.9.9"].map(d=>'<button class="ib'+(S.dns===d?" sel":"")+'" data-d="'+d+'">'+d+'</button>').join("")}
+
+const LG={
+en:["English","Home|Servers|Payload|Settings|TERMINAL|PREFERENCES|DNS|SUPPORT TICKET|ABOUT|Send ticket|Subject|Describe the problem...|LANGUAGE|Sound effects|Haptic feedback|Keyboard|Keyboard always on|Auto reconnect|Kill switch|DNS leak guard|Attach logs to tickets|Plays short beeps on taps, keys and events.|Vibrates the phone briefly on every tap.|Shows the built-in keyboard instead of the system one.|Keeps the keyboard on screen all the time.|Reconnects automatically if the tunnel drops.|Blocks all internet if the VPN disconnects.|Sends DNS lookups through the tunnel to stop leaks.|Adds the last log lines to your ticket.|Chooses which DNS server resolves website names.|Sends a ticket to support by email."],
+bn:["বাংলা","হোম|সার্ভার|পেলোড|সেটিংস|টার্মিনাল|পছন্দ|DNS|সাপোর্ট টিকেট|সম্পর্কে|টিকেট পাঠান|বিষয়|সমস্যাটি লিখুন...|ভাষা|সাউন্ড ইফেক্ট|হ্যাপটিক ফিডব্যাক|কিবোর্ড|কিবোর্ড সবসময় চালু|অটো রিকানেক্ট|কিল সুইচ|DNS লিক গার্ড|টিকেটে লগ যুক্ত করুন|ট্যাপ, কী ও ইভেন্টে ছোট বিপ শব্দ বাজায়।|প্রতিটি ট্যাপে ফোন হালকা কাঁপে।|সিস্টেম কিবোর্ডের বদলে বিল্ট-ইন কিবোর্ড দেখায়।|কিবোর্ড সবসময় স্ক্রিনে রাখে।|টানেল বিচ্ছিন্ন হলে নিজে থেকে আবার সংযুক্ত হয়।|VPN কেটে গেলে সব ইন্টারনেট বন্ধ করে দেয়।|লিক ঠেকাতে DNS অনুরোধ টানেল দিয়ে পাঠায়।|টিকেটে শেষ কয়েকটি লগ লাইন যোগ করে।|ওয়েবসাইটের নাম কোন DNS সার্ভার বের করবে তা ঠিক করে।|ইমেইলে সাপোর্টে টিকেট পাঠায়।"],
+hi:["हिन्दी","होम|सर्वर|पेलोड|सेटिंग्स|टर्मिनल|प्राथमिकताएं|DNS|सपोर्ट टिकट|जानकारी|टिकट भेजें|विषय|समस्या लिखें...|भाषा|साउंड इफ़ेक्ट|हैप्टिक फ़ीडबैक|कीबोर्ड|कीबोर्ड हमेशा चालू|ऑटो रीकनेक्ट|किल स्विच|DNS लीक गार्ड|टिकट में लॉग जोड़ें|टैप, की और इवेंट पर छोटी बीप बजाता है।|हर टैप पर फ़ोन हल्का कंपन करता है।|सिस्टम कीबोर्ड की जगह बिल्ट-इन कीबोर्ड दिखाता है।|कीबोर्ड को हमेशा स्क्रीन पर रखता है।|टनल टूटने पर अपने आप दोबारा जुड़ता है।|VPN कटने पर पूरा इंटरनेट बंद कर देता है।|लीक रोकने के लिए DNS अनुरोध टनल से भेजता है।|टिकट में आख़िरी कुछ लॉग लाइनें जोड़ता है।|तय करता है कि वेबसाइट के नाम कौन सा DNS सर्वर खोजे।|ईमेल से सपोर्ट को टिकट भेजता है।"],
+ar:["العربية","الرئيسية|الخوادم|الحمولة|الإعدادات|الطرفية|التفضيلات|DNS|تذكرة دعم|حول|إرسال التذكرة|الموضوع|صف المشكلة...|اللغة|المؤثرات الصوتية|الاهتزاز|لوحة المفاتيح|لوحة المفاتيح دائمًا|إعادة اتصال تلقائية|مفتاح القطع|حماية تسرب DNS|إرفاق السجلات بالتذكرة|يشغّل نغمات قصيرة عند اللمس والمفاتيح والأحداث.|يهتز الهاتف قليلًا عند كل لمسة.|يعرض لوحة المفاتيح المدمجة بدل لوحة النظام.|يبقي لوحة المفاتيح ظاهرة طوال الوقت.|يعيد الاتصال تلقائيًا إذا انقطع النفق.|يحجب كل الإنترنت إذا انقطع الـVPN.|يمرر طلبات DNS عبر النفق لمنع التسرب.|يضيف آخر أسطر السجل إلى تذكرتك.|يحدد خادم DNS الذي يحل أسماء المواقع.|يرسل تذكرة إلى الدعم عبر البريد."],
+es:["Español","Inicio|Servidores|Payload|Ajustes|TERMINAL|PREFERENCIAS|DNS|TICKET DE SOPORTE|ACERCA DE|Enviar ticket|Asunto|Describe el problema...|IDIOMA|Efectos de sonido|Respuesta háptica|Teclado|Teclado siempre visible|Reconexión automática|Kill switch|Protección contra fugas DNS|Adjuntar registros al ticket|Reproduce pitidos cortos al tocar, teclear y en eventos.|Vibra brevemente en cada toque.|Muestra el teclado integrado en lugar del del sistema.|Mantiene el teclado en pantalla todo el tiempo.|Se reconecta solo si el túnel se cae.|Bloquea todo internet si la VPN se desconecta.|Envía las consultas DNS por el túnel para evitar fugas.|Añade las últimas líneas del registro al ticket.|Elige qué servidor DNS resuelve los nombres de sitios.|Envía un ticket al soporte por correo."],
+fr:["Français","Accueil|Serveurs|Payload|Réglages|TERMINAL|PRÉFÉRENCES|DNS|TICKET SUPPORT|À PROPOS|Envoyer le ticket|Objet|Décrivez le problème...|LANGUE|Effets sonores|Retour haptique|Clavier|Clavier toujours affiché|Reconnexion auto|Kill switch|Anti-fuite DNS|Joindre les logs au ticket|Émet de courts bips lors des touches et événements.|Fait vibrer brièvement le téléphone à chaque toucher.|Affiche le clavier intégré au lieu de celui du système.|Garde le clavier à l'écran en permanence.|Se reconnecte automatiquement si le tunnel tombe.|Bloque tout internet si le VPN se déconnecte.|Envoie les requêtes DNS dans le tunnel pour éviter les fuites.|Ajoute les dernières lignes de log au ticket.|Choisit le serveur DNS qui résout les noms de sites.|Envoie un ticket au support par e-mail."],
+zh:["中文","首页|服务器|载荷|设置|终端|偏好设置|DNS|支持工单|关于|发送工单|主题|描述问题...|语言|音效|触感反馈|键盘|键盘常驻|自动重连|断网开关|DNS 泄漏防护|工单附带日志|点击、按键和事件时播放短促提示音。|每次点击时手机轻微振动。|显示内置键盘，而不是系统键盘。|让键盘始终显示在屏幕上。|隧道断开时自动重新连接。|VPN 断开时屏蔽所有网络。|通过隧道发送 DNS 查询以防泄漏。|在工单中附上最近几行日志。|选择由哪个 DNS 服务器解析网站名称。|通过电子邮件向支持团队发送工单。"]};
+const X={en:"Profile|Continue with Google|Continue as guest|Log in|Sign up|Name|Email|Password|Log out|or|Welcome",bn:"প্রোফাইল|গুগল দিয়ে চালিয়ে যান|গেস্ট হিসেবে চালিয়ে যান|লগ ইন|সাইন আপ|নাম|ইমেইল|পাসওয়ার্ড|লগ আউট|অথবা|স্বাগতম",hi:"प्रोफ़ाइल|Google से जारी रखें|गेस्ट के रूप में जारी रखें|लॉग इन|साइन अप|नाम|ईमेल|पासवर्ड|लॉग आउट|या|स्वागत है",ar:"الملف الشخصي|المتابعة عبر Google|المتابعة كضيف|تسجيل الدخول|إنشاء حساب|الاسم|البريد الإلكتروني|كلمة المرور|تسجيل الخروج|أو|مرحبًا",es:"Perfil|Continuar con Google|Continuar como invitado|Iniciar sesión|Registrarse|Nombre|Correo|Contraseña|Cerrar sesión|o|Bienvenido",fr:"Profil|Continuer avec Google|Continuer en invité|Se connecter|S'inscrire|Nom|E-mail|Mot de passe|Se déconnecter|ou|Bienvenue",zh:"个人资料|使用 Google 继续|以访客身份继续|登录|注册|姓名|邮箱|密码|退出登录|或|欢迎"};for(const k in X)LG[k][1]+="|"+X[k];
+const LS={};for(const k in LG)LS[k]=LG[k][1].split("|");
+const T=i=>(LS[S.lang]||LS.en)[i]||LS.en[i];
+function applyLang(){S.lang=LANGS.some(x=>x[0]===S.lang)?S.lang:"en";const l=S.lang;document.documentElement.lang=l;document.documentElement.dir=["ar","fa","he","ur","ps"].includes(l)?"rtl":"ltr";
+document.querySelectorAll("[data-i]").forEach(e=>e.textContent=T(+e.dataset.i));$("ts").placeholder=T(10);$("tb").placeholder=T(11);document.querySelectorAll("[data-ph]").forEach(e=>e.placeholder=T(+e.dataset.ph));
+lcur();rp()}
+const LANGS="en|English|us,bn|বাংলা|bd,hi|हिन्दी|in,ar|العربية|sa,es|Español|es,fr|Français|fr,zh|中文|cn,pt|Português|br,ru|Русский|ru,ja|日本語|jp,ko|한국어|kr,de|Deutsch|de,it|Italiano|it,tr|Türkçe|tr,id|Bahasa Indonesia|id,ms|Bahasa Melayu|my,vi|Tiếng Việt|vn,th|ไทย|th,fil|Filipino|ph,ur|اردو|pk,fa|فارسی|ir,he|עברית|il,pl|Polski|pl,uk|Українська|ua,nl|Nederlands|nl,sv|Svenska|se,no|Norsk|no,da|Dansk|dk,fi|Suomi|fi,el|Ελληνικά|gr,cs|Čeština|cz,sk|Slovenčina|sk,hu|Magyar|hu,ro|Română|ro,bg|Български|bg,sr|Српски|rs,hr|Hrvatski|hr,sl|Slovenščina|si,lt|Lietuvių|lt,lv|Latviešu|lv,et|Eesti|ee,is|Íslenska|is,ga|Gaeilge|ie,sq|Shqip|al,mk|Македонски|mk,ka|ქართული|ge,hy|Հայերեն|am,az|Azərbaycan|az,kk|Қазақша|kz,uz|Oʻzbek|uz,mn|Монгол|mn,ne|नेपाली|np,si|සිංහල|lk,ta|தமிழ்|in,te|తెలుగు|in,mr|मराठी|in,gu|ગુજરાતી|in,pa|ਪੰਜਾਬੀ|in,ml|മലയാളം|in,kn|ಕನ್ನಡ|in,my|မြန်မာ|mm,km|ខ្មែរ|kh,lo|ລາວ|la,ps|پښتو|af,sw|Kiswahili|ke,am|አማርኛ|et,ha|Hausa|ng,yo|Yorùbá|ng,zu|isiZulu|za,af|Afrikaans|za,so|Soomaali|so,mg|Malagasy|mg,be|Беларуская|by,ky|Кыргызча|kg,tg|Тоҷикӣ|tj,tk|Türkmen|tm,mt|Malti|mt,lb|Lëtzebuergesch|lu,cy|Cymraeg|gb,ht|Kreyòl Ayisyen|ht,bs|Bosanski|ba,ku|Kurdî|iq,rw|Kinyarwanda|rw".split(",").map(x=>x.split("|"));
+const EN="English,Bengali,Hindi,Arabic,Spanish,French,Chinese,Portuguese,Russian,Japanese,Korean,German,Italian,Turkish,Indonesian,Malay,Vietnamese,Thai,Filipino,Urdu,Persian,Hebrew,Polish,Ukrainian,Dutch,Swedish,Norwegian,Danish,Finnish,Greek,Czech,Slovak,Hungarian,Romanian,Bulgarian,Serbian,Croatian,Slovenian,Lithuanian,Latvian,Estonian,Icelandic,Irish,Albanian,Macedonian,Georgian,Armenian,Azerbaijani,Kazakh,Uzbek,Mongolian,Nepali,Sinhala,Tamil,Telugu,Marathi,Gujarati,Punjabi,Malayalam,Kannada,Burmese,Khmer,Lao,Pashto,Swahili,Amharic,Hausa,Yoruba,Zulu,Afrikaans,Somali,Malagasy,Belarusian,Kyrgyz,Tajik,Turkmen,Maltese,Luxembourgish,Welsh,Haitian Creole,Bosnian,Kurdish,Kinyarwanda".split(",");LANGS.forEach((a,i)=>a[3]=EN[i]);
+const fl=c=>String.fromCodePoint(...[...c.toUpperCase()].map(x=>127397+x.charCodeAt()));
+function lcur(){const x=LANGS.find(a=>a[0]===S.lang)||LANGS[0];$("lcur").textContent=fl(x[2])+"  "+x[1]}
+function lsr(){const q=$("lsq").value.trim().toLowerCase();$("lng").innerHTML=LANGS.filter(a=>!q||a[1].toLowerCase().includes(q)||a[3].toLowerCase().includes(q)||a[0]===q).map(a=>'<button class="ib t l'+(a[0]===S.lang?' sel':'')+'" data-l="'+a[0]+'"><span>'+fl(a[2])+'</span><span>'+esc(a[1])+'</span></button>').join("")}
+async function trLang(a){try{const sm=await claude.use("sample");if(!sm)return false;const r=await sm.json("Translate this JSON array of app UI strings from English into "+a[1]+" (language code "+a[0]+"). Keep exactly the same array length and order. Keep DNS, VPN, .sg, [crlf], [host] unchanged. Return only the JSON array.\n"+JSON.stringify(LS.en));if(Array.isArray(r)&&r.length===LS.en.length&&r.every(x=>typeof x==="string")){LS[a[0]]=r;jw("srg_lg_"+a[0],r);return true}}catch(e){}return false}
+$("lsq").oninput=lsr;$("lcur").onclick=()=>{$("lpan").hidden=!$("lpan").hidden;$("lsq").value="";lsr()};
+$("lng").onclick=async e=>{const b=e.target.closest("[data-l]");if(!b)return;const a=LANGS.find(x=>x[0]===b.dataset.l);S.lang=a[0];ss();$("lpan").hidden=true;
+if(!LS[a[0]]){const c=jr("srg_lg_"+a[0],null);if(c&&c.length===LS.en.length)LS[a[0]]=c;else{applyLang();log("translating to "+a[1]+"...","w");if(!await trLang(a)){log("translation not bundled yet - showing English","w");return}}}
+applyLang();log("language: "+a[1],"o")};
+document.addEventListener("click",e=>{const b=e.target.closest(".inb");if(!b)return;const h=b.closest(".row,.sh"),q=h.classList.contains("row")?h.querySelector(".inf"):h.nextElementSibling;if(q)q.hidden=!q.hidden});
+$("prefs").onclick=e=>{const b=e.target.closest("[data-p]");if(!b)return;const k=b.dataset.p;S[k]=S[k]?0:1;ss();muted=!S.snd;if(k==="kb"||k==="kbA")applyKb();rp();log(k+" "+(S[k]?"enabled":"disabled"),S[k]?"o":"w")};
+$("dns").onclick=e=>{const b=e.target.closest("[data-d]");if(b){S.dns=b.dataset.d;ss();rp();log("DNS set to "+S.dns,"o")}};
+document.addEventListener("click",e=>{if(S.vib&&navigator.vibrate&&e.target.closest("button"))navigator.vibrate(8)},true);
+// support tickets
+function rt(){$("tl").innerHTML=S.t.map(t=>'<div class="tk"><b>'+t.id+'</b><small>'+esc(t.s)+' · sent</small></div>').join("")}
+const SUP=["fahimfaisal693","gmail.com"].join("@");
+$("tsend").onclick=()=>{const m=SUP,s=$("ts").value.trim(),b=$("tb").value.trim();
+if(!/^[^@\s]+@gmail\.com$/i.test(m)){log("enter a valid support Gmail","e");return snd(200,.2,"sawtooth")}
+if(!s||!b){log("ticket needs subject and message","e");return snd(200,.2,"sawtooth")}
+const id="SRG-"+Date.now().toString(36).toUpperCase().slice(-5);
+const lg=S.att?"\n\n--- logs ---\n"+[...$("lb").children].slice(-8).map(x=>x.textContent).join("\n"):"";
+const body="Ticket: "+id+"\nApp: Surongo VPN v1.0\nState: "+state+"\nProtocol: "+((cfgs.find(x=>x.id===sel)||{}).type||"none")+"\n\n"+b+lg;
+const a=document.createElement("a");a.href="mailto:"+m+"?subject="+encodeURIComponent("[SURONGO-TICKET] "+id+" "+s)+"&body="+encodeURIComponent(body);a.click();
+if(window.FB&&U&&U.uid)FB.ticket({id,subject:s,message:b,logs:S.att?lg:""}).then(()=>log("ticket "+id+" saved to cloud","o")).catch(()=>log("cloud ticket failed","w"));S.t.unshift({id,s});S.t=S.t.slice(0,5);ss();$("ts").value=$("tb").value="";rt();log("ticket "+id+" ready - press send in your mail app","o");[660,880].forEach((f,i)=>snd(f,.1,"sine",.06,i*.09))};
+$("rst").onclick=()=>{try{localStorage.removeItem("srg2");localStorage.removeItem("srg3")}catch(e){}location.reload()};
+// keyboard
+let cur=null,shift=0,lay=0;
+const L=[[["1","2","3","4","5","6","7","8","9","0"],["q","w","e","r","t","y","u","i","o","p"],["a","s","d","f","g","h","j","k","l"],["⇧","z","x","c","v","b","n","m","⌫"],["?123","@","/","SPACE",".","-","⏎"]],
+[["!","@","#","$","%","^","&","*","(",")"],["~","`","|","\\","<",">","=","+","?"],["_",";","'","\"",",",":","{","}"],["[","]","(",")","-","/","⌫"],["ABC","SPACE",".","⏎"]]];
+function bk(){$("kk").innerHTML=L[lay].map(r=>'<div class="kr">'+r.map(k=>{const sp=k==="SPACE",w=k.length>1&&!sp;const lb=sp?"space":k==="⇧"&&shift?"⬆":shift&&k.length===1?k.toUpperCase():k;return '<u class="k'+(sp?" sp":w?" w":"")+(k==="⇧"&&shift?" on2":"")+'" data-k="'+esc(k)+'">'+esc(lb)+'</u>'}).join("")+'</div>').join("")}
+$("kq").innerHTML=["[crlf]","[host]","[host_port]","[sni]","[split]"].map(k=>'<u class="k q" data-k="'+k+'">'+k+'</u>').join("");
+function ins(t){cur.setRangeText(t,cur.selectionStart,cur.selectionEnd,"end")}
+function press(k){snd(850+Math.random()*250,.03,"square",.04);if(S.vib&&navigator.vibrate)navigator.vibrate(6);
+if(k==="?123"||k==="ABC"){lay=lay?0:1;return bk()}
+if(k==="⇧"){shift=shift?0:1;return bk()}
+if(k==="HIDE")return hideKb(1);
+const el=cur;if(!el)return;
+if(k==="⌫"){let a=el.selectionStart,b=el.selectionEnd;if(a===b&&a>0)a--;el.setRangeText("",a,b,"end")}
+else if(k==="⏎"){if(el.tagName==="TEXTAREA")ins("\n");else{el.blur();hideKb()}}
+else if(k==="SPACE")ins(" ");
+else{ins(k.length===1&&shift?k.toUpperCase():k);if(shift&&k.length===1){shift=0;bk()}}
+el.dispatchEvent(new Event("input",{bubbles:true}))}
+function showKb(){if(!S.kb)return;$("kb").classList.add("on");document.body.classList.add("kbo");if(cur)setTimeout(()=>cur.scrollIntoView({block:"center",behavior:"smooth"}),280)}
+function hideKb(f){if(S.kbA&&!f)return;$("kb").classList.remove("on");document.body.classList.remove("kbo");if(f&&cur)cur.blur()}
+function applyKb(){document.querySelectorAll("input,textarea").forEach(x=>{x.dataset.im=x.dataset.im||x.getAttribute("inputmode")||"text";x.inputMode=S.kb?"none":x.dataset.im});if(S.kb&&S.kbA)showKb();else hideKb(1)}
+$("kb").addEventListener("pointerdown",e=>{const u=e.target.closest(".k");if(!u)return;e.preventDefault();e.stopPropagation();u.classList.add("p");setTimeout(()=>u.classList.remove("p"),90);press(u.dataset.k)});
+$("kb").addEventListener("mousedown",e=>e.preventDefault());
+document.addEventListener("focusin",e=>{if(e.target.matches("input:not([type=file]),textarea")){cur=e.target;showKb()}});
+document.addEventListener("pointerdown",e=>{if(!e.composedPath().some(n=>n.id==="kb")&&!e.target.closest("input,textarea,.fld"))hideKb()});
+
+// auth + profile
+const jr=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))||d}catch(e){return d}};
+const jw=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let U=jr("srg_s",null),mode="in";
+async function H(t){try{const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}catch(e){return btoa(unescape(encodeURIComponent(t)))}}
+const nm=e=>e.split("@")[0].replace(/[0-9]+$/,"").split(/[._-]+/).filter(Boolean).map(x=>x[0].toUpperCase()+x.slice(1)).join(" ")||e;
+function err(m){$("aerr").textContent=m;if(m)snd(200,.2,"sawtooth")}
+function pf(){if(!U)return;const i=U.name.trim()[0].toUpperCase();$("pfn").textContent=U.name;$("pfa").textContent=i;$("tav").textContent=i;$("pfe").textContent=U.email||"—";$("pfb").textContent=U.method.toUpperCase()+" · "+new Date(U.since).toLocaleDateString();$("pc").textContent=U.conns;$("pm").textContent=U.mb.toFixed(0);$("ps").textContent=cfgs.length}
+function enter(u){U=Object.assign({conns:0,mb:0,since:Date.now()},u);jw("srg_s",U);$("auth").classList.add("out");pf();log(T(41)+", "+U.name,"o");[523,784,1046].forEach((f,i)=>snd(f,.12,"sine",.06,i*.08))}
+$("agg").onclick=()=>{$("gmf").hidden=!$("gmf").hidden;err("")};
+$("gmgo").onclick=()=>{const e=$("gm").value.trim().toLowerCase();if(!/^[^@\s]+@gmail\.com$/.test(e))return err("Enter a valid Gmail address");enter({name:nm(e),email:e,method:"google"})};
+$("amt").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;mode=b.dataset.m;[...$("amt").children].forEach(x=>x.classList.toggle("sel",x===b));$("anf").hidden=mode==="in";const n=mode==="in"?34:35;$("agoT").dataset.i=n;$("agoT").textContent=T(n);err("")};
+$("ago").onclick=async()=>{const e=$("ae").value.trim().toLowerCase(),p=$("ap").value,n=$("an").value.trim();
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return err("Enter a valid email");if(p.length<6)return err("Password needs 6+ characters");
+const us=jr("srg_u",[]),h=await H(e+":"+p),u=us.find(x=>x.e===e);
+if(mode==="up"){if(!n)return err("Enter your name");if(u)return err("Account already exists");us.push({e,n,h});jw("srg_u",us);enter({name:n,email:e,method:"email"})}
+else{if(!u||u.h!==h)return err("Wrong email or password");enter({name:u.n,email:e,method:"email"})}};
+$("agst").onclick=()=>enter({name:"Guest "+Math.floor(1000+Math.random()*9000),email:"",method:"guest"});
+$("pfed").onclick=()=>{$("pfef").hidden=!$("pfef").hidden;$("pfni").value=U.name};
+$("pfs").onclick=()=>{const n=$("pfni").value.trim();if(!n)return;U.name=n;jw("srg_s",U);const us=jr("srg_u",[]),x=us.find(y=>y.e===U.email);if(x){x.n=n;jw("srg_u",us)}$("pfef").hidden=true;pf()};
+$("plo").onclick=()=>{U=null;try{localStorage.removeItem("srg_s")}catch(e){}$("auth").classList.remove("out");$("ae").value=$("ap").value="";err("")};
+$("tav").onclick=()=>document.querySelector('#nv [data-t="pf"]').click();
+document.querySelector('#nv [data-t="pf"]').addEventListener("click",pf);
+if(U){$("auth").classList.add("out");pf()}
+// firebase bridge: real Google/cloud login on https, local fallback for guest/email otherwise
+const L0={agst:$("agst").onclick,ago:$("ago").onclick,plo:$("plo").onclick,pfs:$("pfs").onclick};
+const HOST=location.hostname||"your-domain",https=/^https?:$/.test(location.protocol);
+const inApp=/; wv\)|FBAN|FBAV|Instagram|Snapchat/i.test(navigator.userAgent);
+const MSG={"auth/invalid-credential":"Wrong email or password","auth/wrong-password":"Wrong email or password","auth/user-not-found":"Wrong email or password","auth/invalid-email":"Enter a valid email","auth/email-already-in-use":"Account already exists","auth/weak-password":"Password needs 6+ characters","auth/too-many-requests":"Too many tries, wait a minute","auth/network-request-failed":"Network error. Check internet and try again","auth/operation-not-supported-in-this-environment":"Open this link in Chrome, not inside another app","auth/web-storage-unsupported":"Browser storage is blocked. Open this link in Chrome","auth/popup-blocked":"Popup was blocked. Allow popups and try again"};
+const fe=e=>{const c=(e&&e.code)||"";if(c==="auth/unauthorized-domain")return "Add "+HOST+" in Firebase > Authentication > Settings > Authorized domains";if(c==="auth/operation-not-allowed")return "Turn this sign-in method ON in Firebase > Authentication > Sign-in method";return MSG[c]||"Login failed ("+(c||"error")+")"};
+const SOFT=["auth/cancelled-popup-request","auth/popup-closed-by-user"];
+async function run(fb,local){if(!https||!window.FB){log("local login (cloud off)","w");return local()}err("");
+try{await fb()}catch(e){const c=(e&&e.code)||"";if(SOFT.includes(c))return;if(c==="auth/network-request-failed"||c==="auth/internal-error"){log("cloud unreachable - using local login","w");return local()}err(fe(e))}}
+let gb=0;
+$("agg").onclick=async()=>{if(gb)return;if(!https)return err("Google login works only from your https link. Use Email or Guest here.");if(!window.FB)return err("Still loading Firebase. Try again in a moment.");if(inApp)return err("Google blocks login inside this app browser. Open the link in Chrome.");gb=1;err("");
+try{await FB.google()}catch(e){const c=(e&&e.code)||"";if(!SOFT.includes(c)){if(c==="auth/popup-blocked"){try{await FB.googleRedirect()}catch(x){err(fe(x))}}else err(fe(e))}}finally{gb=0}};
+$("agst").onclick=()=>run(()=>FB.guest(),L0.agst);
+$("ago").onclick=()=>{const e=$("ae").value.trim().toLowerCase(),p=$("ap").value,n=$("an").value.trim();
+if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(e))return err("Enter a valid email");if(p.length<6)return err("Password needs 6+ characters");if(mode==="up"&&!n)return err("Enter your name");
+return run(()=>mode==="up"?FB.signup(n,e,p):FB.login(e,p),L0.ago)};
+window.onFbUser=(u,d)=>{d=d||{};if(!u){if(U&&U.uid){U=null;try{localStorage.removeItem("srg_s")}catch(e){}$("auth").classList.remove("out")}return}
+const g=u.providerData.some(x=>x.providerId==="google.com"),m=u.isAnonymous?"guest":g?"google":"email",name=u.displayName||d.name||(u.isAnonymous?"Guest "+u.uid.slice(0,4).toUpperCase():nm(u.email||"user")),first=!U||!U.uid;
+U={name,email:u.email||"",method:m,since:new Date(u.metadata.creationTime).getTime()||Date.now(),conns:d.conns||0,mb:d.mb||0,uid:u.uid};jw("srg_s",U);
+$("auth").classList.add("out");pf();if(first){log(T(41)+", "+name,"o");[523,784,1046].forEach((f,i)=>snd(f,.12,"sine",.06,i*.08))}
+if(window.FB)FB.saveUser({name,email:U.email,method:m}).catch(()=>{})};
+$("plo").onclick=async()=>{if(U&&U.uid&&window.FB){try{await FB.out()}catch(e){}}else L0.plo();$("ae").value=$("ap").value="";err("")};
+$("pfs").onclick=async()=>{if(!(U&&U.uid&&window.FB))return L0.pfs();const n=$("pfni").value.trim();if(!n)return;try{await FB.rename(n);U.name=n;jw("srg_s",U);$("pfef").hidden=true;pf()}catch(e){log("rename failed","e")}};
+
+// .sg files
+const SGK=async()=>crypto.subtle.importKey("raw",await crypto.subtle.digest("SHA-256",new TextEncoder().encode("SURONGO-SG1/FahimUltra")),"AES-GCM",false,["encrypt","decrypt"]);
+const b64=u=>btoa(String.fromCharCode(...u)),ub=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));
+async function enc(o){const iv=crypto.getRandomValues(new Uint8Array(12)),k=await SGK(),ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},k,new TextEncoder().encode(JSON.stringify(o))));return b64(iv)+"."+b64(ct)}
+async function dec(t){const[a,b]=t.split("."),k=await SGK();return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub(a)},k,ub(b))))}
+function ld(el,t){el.textContent="";String(t).split(/(https:\/\/[^\s<>"']+)/).forEach((x,i)=>{if(i%2){const a=document.createElement("a");a.href=x;a.target="_blank";a.rel="noopener noreferrer";a.textContent=x;a.style.color="var(--g)";el.appendChild(a)}else el.appendChild(document.createTextNode(x))})}
+function hi(){const c=cfgs.find(x=>x.id===sel),e=$("hinfo");if(!c||(!c.by&&!c.desc)){e.hidden=true;return}e.hidden=false;$("hn").textContent=c.name;$("hb").textContent=c.by?"by "+c.by:"";$("hl").hidden=!c.lock;ld($("hd"),c.desc||"")}
+const _r0=render;render=()=>{_r0();hi()};
+async function sgImp(t){let j;try{j=JSON.parse(t)}catch(e){return 0}if(!j||j.sg!==1)return 0;
+const c={id:Date.now(),name:j.name||"SG config",type:j.type||"SSH",by:j.by||"",desc:j.desc||"",imp:1,host:"",port:"",pl:""};
+if(j.lock&&j.enc){try{await dec(j.enc)}catch(e){log("bad or corrupted .sg file","e");snd(200,.2,"sawtooth");return -1}c.lock=1;c.enc=j.enc}
+else if(j.cfg)Object.assign(c,{host:j.cfg.host||"",port:String(j.cfg.port||""),user:j.cfg.user||"",pass:j.cfg.pass||"",pl:j.cfg.pl||""});
+else{log("empty .sg file","e");return -1}
+cfgs.push(c);sel=c.id;sv();render();log("imported .sg: "+c.name+(c.by?" by "+c.by:""),"o");return 1}
+let ex=null;
+function openEx(c){ex=c;$("exn").textContent=c.name+".sg";$("exby").value=c.by||(U&&U.name)||"";$("exd").value=c.desc||"";$("exl").classList.remove("on");$("expf").hidden=false;$("expf").scrollIntoView({block:"nearest",behavior:"smooth"})}
+$("exx").onclick=()=>{$("expf").hidden=true};
+$("exl").onclick=()=>$("exl").classList.toggle("on");
+async function mk(){const c=ex;if(!c)return null;const by=$("exby").value.trim()||(U&&U.name)||"Unknown",d=$("exd").value.trim(),lk=$("exl").classList.contains("on");
+const f={sg:1,app:"Surongo VPN",name:c.name,by,desc:d,lock:lk,type:c.type,at:new Date().toISOString().slice(0,10)};
+const cfg={host:c.host,port:c.port,user:c.user||"",pass:c.pass||"",pl:c.pl||""};
+if(lk)f.enc=await enc(cfg);else f.cfg=cfg;
+c.by=by;c.desc=d;sv();render();
+return{name:c.name.replace(/[^\w.-]+/g,"_")+".sg",text:JSON.stringify(f,null,1)}}
+$("exs").onclick=async()=>{const f=await mk();if(!f)return;
+try{const file=new File([f.text],f.name,{type:"application/octet-stream"});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:f.name});log("shared "+f.name,"o");return}}catch(e){if(e&&e.name==="AbortError")return}
+if(typeof claude==="undefined"){const u=URL.createObjectURL(new Blob([f.text],{type:"application/octet-stream"})),a=document.createElement("a");a.href=u;a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),2000);log("saved "+f.name,"o");return}try{const dl=await claude.use("downloads");if(!dl)throw 0;await dl.save({filename:f.name+".txt",data:f.text});log("saved "+f.name+".txt (rename to .sg)","w")}catch(e){try{await navigator.clipboard.writeText(f.text);log("copied .sg text - paste it in Import","w")}catch(e2){log("could not save - use Copy","e")}}};
+$("exc").onclick=async()=>{const f=await mk();if(!f)return;try{await navigator.clipboard.writeText(f.text);log("copied "+f.name+" text","o")}catch(e){log("clipboard blocked","e")}};
+if(!LS[S.lang]){const c=jr("srg_lg_"+S.lang,null);if(c)LS[S.lang]=c}bk();applyKb();applyLang();rt();
+render();draw();
+</script><script type="module">
+(async()=>{
+for(const v of ["13.5.0","12.6.0","11.10.0"]){
+ try{
+  const B="https://www.gstatic.com/firebasejs/"+v+"/";
+  const [{initializeApp},A,F]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-auth.js"),import(B+"firebase-firestore.js")]);
+  const app=initializeApp({apiKey:"AIzaSyDKT6KqXnDTEG0s1PSRYt9M5xs5n-whcAk",authDomain:"surongo-ultra.firebaseapp.com",projectId:"surongo-ultra",storageBucket:"surongo-ultra.firebasestorage.app",messagingSenderId:"258947992543",appId:"1:258947992543:web:824c1b7b0117007adb526a",measurementId:"G-Z0E60XMVZW"});
+  const auth=A.getAuth(app),db=F.getFirestore(app);
+  const saveUser=p=>F.setDoc(F.doc(db,"users",auth.currentUser.uid),{...p,updatedAt:F.serverTimestamp()},{merge:true});
+  window.FB={
+   google:()=>{const p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});return A.signInWithPopup(auth,p)},
+   googleRedirect:()=>{const p=new A.GoogleAuthProvider();p.setCustomParameters({prompt:"select_account"});return A.signInWithRedirect(auth,p)},
+   signup:async(n,e,p)=>{const c=await A.createUserWithEmailAndPassword(auth,e,p);try{await A.updateProfile(c.user,{displayName:n})}catch(x){}try{await saveUser({name:n,email:e,method:"email",createdAt:F.serverTimestamp()})}catch(x){}window.onFbUser&&window.onFbUser(auth.currentUser,{name:n})},
+   login:(e,p)=>A.signInWithEmailAndPassword(auth,e,p),
+   guest:()=>A.signInAnonymously(auth),
+   out:()=>A.signOut(auth),
+   saveUser,
+   rename:async n=>{await A.updateProfile(auth.currentUser,{displayName:n});try{await saveUser({name:n})}catch(x){}},
+   ticket:t=>F.addDoc(F.collection(db,"tickets"),{...t,uid:auth.currentUser.uid,email:auth.currentUser.email||"",status:"open",createdAt:F.serverTimestamp()})
+  };
+  A.onAuthStateChanged(auth,async u=>{let d={};if(u){try{const s=await F.getDoc(F.doc(db,"users",u.uid));if(s.exists())d=s.data()}catch(e){}}window.onFbUser&&window.onFbUser(u,d)});
+  import(B+"firebase-analytics.js").then(m=>m.isSupported().then(ok=>{if(ok)m.getAnalytics(app)})).catch(()=>{});
+  break;
+ }catch(e){console.warn("Firebase "+v+" failed",e)}
+}})();
+</script>
+<script>if("serviceWorker" in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register("sw.js").catch(function(){})</script>
+</body></html>
